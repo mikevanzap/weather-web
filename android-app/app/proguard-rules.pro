@@ -1,0 +1,1 @@
+-keep class cz.skalice.meteo.MainActivity$AndroidBridge { *; }

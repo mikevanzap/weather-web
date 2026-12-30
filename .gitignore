@@ -1,0 +1,22 @@
+# Citlivé soubory a lokální konfigurace
+**/local-config.js
+*.env
+.env*
+
+# Android / Gradle build výstupy a klíče
+android-app/.gradle/
+android-app/build/
+android-app/app/build/
+android-app/local.properties
+android-app/.idea/
+*.apk
+*.aab
+*.keystore
+*.jks
+
+# OS & editor
+*.log
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

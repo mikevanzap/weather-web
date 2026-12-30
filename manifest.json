@@ -1,0 +1,19 @@
+{
+  "name": "Skalice Meteo · ISKALI85",
+  "short_name": "Skalice Meteo",
+  "description": "Osobní meteostanice ISKALI85 Skalice — aktuální data, biozátěž, předpověď srážek, větru, slunce a historie.",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#070b14",
+  "theme_color": "#070b14",
+  "lang": "cs",
+  "icons": [
+    {
+      "src": "assets/icon-512.svg",
+      "sizes": "192x192 512x512",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

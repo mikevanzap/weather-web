@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <!-- Slunce -->
+    <path
+        android:fillColor="#fbbf24"
+        android:pathData="M71,39m-11,0a11,11 0,1 1,22 0a11,11 0,1 1,-22 0" />
+    <!-- Oblak -->
+    <path
+        android:fillColor="#38bdf8"
+        android:pathData="M35,68h36c7.73,0 14,-6.27 14,-14 0,-7.07 -5.24,-12.92 -12.05,-13.86C70.7,31.42 62.78,25 53.35,25 42.11,25 33,34.11 33,45.35c0,0.45 0.02,0.89 0.05,1.33C27.32,47.82 23,52.88 23,58.95 23,63.95 27.05,68 32.05,68H35z" />
+    <!-- Kapky -->
+    <path
+        android:strokeColor="#e0f2fe"
+        android:strokeWidth="3"
+        android:strokeLineCap="round"
+        android:pathData="M42,74 L39,81 M54,74 L51,83 M66,74 L63,81" />
+</vector>
