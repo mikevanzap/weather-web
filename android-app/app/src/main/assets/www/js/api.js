@@ -3,12 +3,64 @@
    ============================================================ */
 window.MeteoAPI = (function () {
   const LOCAL_CFG = (typeof window !== 'undefined' && window.METEO_LOCAL_CONFIG) || {};
+  const PROD_PROXY_BASE = 'https://weather.mzapdata.com/api/weather';
   const DEFAULTS = {
     stationId: LOCAL_CFG.stationId || 'ISKALI85',
     apiKey: LOCAL_CFG.apiKey || '',
     windUnit: 'kmh', // 'kmh' nebo 'ms' (české jednotky vždy metrické: °C, hPa, mm)
     refreshSec: 60
   };
+
+  function getProxyBase() {
+    if (LOCAL_CFG.proxyUrl) return LOCAL_CFG.proxyUrl;
+    if (typeof location === 'undefined') return PROD_PROXY_BASE;
+    const host = location.hostname || '';
+    // V ostrém Cloudflare Pages nasazení použij stejný origin (/api/weather)
+    if (
+      (location.protocol === 'https:' || location.protocol === 'http:') &&
+      host !== 'appassets.androidplatform.net' &&
+      host !== 'localhost' &&
+      host !== '127.0.0.1'
+    ) {
+      return '/api/weather';
+    }
+    // Android WebView (appassets.androidplatform.net) i lokální otevření bez vlastního klíče využijí veřejnou proxy
+    return PROD_PROXY_BASE;
+  }
+
+  function useDirectApi(cfg) {
+    return Boolean(cfg && cfg.apiKey && cfg.apiKey.trim());
+  }
+
+  function hasApiOrProxy(cfg) {
+    return useDirectApi(cfg) || Boolean(getProxyBase());
+  }
+
+  function buildWuUrl(type, cfg, extraParams = {}) {
+    if (useDirectApi(cfg)) {
+      const st = encodeURIComponent(cfg.stationId);
+      const key = encodeURIComponent(cfg.apiKey.trim());
+      switch (type) {
+        case 'current':
+          return `https://api.weather.com/v2/pws/observations/current?stationId=${st}&format=json&units=m&numericPrecision=decimal&apiKey=${key}`;
+        case 'today':
+          return `https://api.weather.com/v2/pws/observations/all/1day?stationId=${st}&format=json&units=m&numericPrecision=decimal&apiKey=${key}`;
+        case 'hourly7day':
+          return `https://api.weather.com/v2/pws/observations/hourly/7day?stationId=${st}&format=json&units=m&numericPrecision=decimal&apiKey=${key}`;
+        case 'daily7day':
+          return `https://api.weather.com/v2/pws/dailysummary/7day?stationId=${st}&format=json&units=m&numericPrecision=decimal&apiKey=${key}`;
+        case 'history':
+          return `https://api.weather.com/v2/pws/history/all?stationId=${st}&format=json&units=m&date=${encodeURIComponent(extraParams.date)}&numericPrecision=decimal&apiKey=${key}`;
+        case 'forecast':
+          return `https://api.weather.com/v3/wx/forecast/daily/5day?geocode=${extraParams.lat},${extraParams.lon}&format=json&units=m&language=cs-CZ&apiKey=${key}`;
+      }
+    }
+    const qs = new URLSearchParams({ type, stationId: cfg.stationId });
+    Object.entries(extraParams).forEach(([k, v]) => {
+      if (v != null) qs.set(k, String(v));
+    });
+    return `${getProxyBase()}?${qs.toString()}`;
+  }
 
   const STORAGE_KEY = 'iskali85_meteo_cz_v2';
 
@@ -244,37 +296,37 @@ window.MeteoAPI = (function () {
   }
 
   async function fetchCurrent(cfg, diag) {
-    const url = `https://api.weather.com/v2/pws/observations/current?stationId=${encodeURIComponent(cfg.stationId)}&format=json&units=m&numericPrecision=decimal&apiKey=${encodeURIComponent(cfg.apiKey)}`;
+    const url = buildWuUrl('current', cfg);
     const data = await fetchJson(url, 'WU Aktuální měření (v2)', diag);
     return data && data.observations && data.observations[0] ? data.observations[0] : null;
   }
 
   async function fetchTodayAll(cfg, diag) {
-    const url = `https://api.weather.com/v2/pws/observations/all/1day?stationId=${encodeURIComponent(cfg.stationId)}&format=json&units=m&numericPrecision=decimal&apiKey=${encodeURIComponent(cfg.apiKey)}`;
+    const url = buildWuUrl('today', cfg);
     const data = await fetchJson(url, 'WU Dnes po 5 min (v2)', diag);
     return (data && data.observations) || [];
   }
 
   async function fetchHourly7Day(cfg, diag) {
-    const url = `https://api.weather.com/v2/pws/observations/hourly/7day?stationId=${encodeURIComponent(cfg.stationId)}&format=json&units=m&numericPrecision=decimal&apiKey=${encodeURIComponent(cfg.apiKey)}`;
+    const url = buildWuUrl('hourly7day', cfg);
     const data = await fetchJson(url, 'WU 7 dní hodinově (v2)', diag);
     return (data && data.observations) || [];
   }
 
   async function fetchDaily7Day(cfg, diag) {
-    const url = `https://api.weather.com/v2/pws/dailysummary/7day?stationId=${encodeURIComponent(cfg.stationId)}&format=json&units=m&numericPrecision=decimal&apiKey=${encodeURIComponent(cfg.apiKey)}`;
+    const url = buildWuUrl('daily7day', cfg);
     const data = await fetchJson(url, 'WU 7 dní souhrn (v2)', diag);
     return (data && data.summaries) || [];
   }
 
   async function fetchHistoryDay(cfg, yyyymmdd, diag) {
-    const url = `https://api.weather.com/v2/pws/history/all?stationId=${encodeURIComponent(cfg.stationId)}&format=json&units=m&date=${yyyymmdd}&numericPrecision=decimal&apiKey=${encodeURIComponent(cfg.apiKey)}`;
+    const url = buildWuUrl('history', cfg, { date: yyyymmdd });
     const data = await fetchJson(url, `WU Historie ${yyyymmdd}`, diag);
     return (data && data.observations) || [];
   }
 
   async function fetchWuForecast5Day(cfg, lat, lon, diag) {
-    const url = `https://api.weather.com/v3/wx/forecast/daily/5day?geocode=${lat},${lon}&format=json&units=m&language=cs-CZ&apiKey=${encodeURIComponent(cfg.apiKey)}`;
+    const url = buildWuUrl('forecast', cfg, { lat, lon });
     return await fetchJson(url, 'WU 5denní předpověď (cs-CZ)', diag);
   }
 
@@ -293,6 +345,7 @@ window.MeteoAPI = (function () {
     getConfig,
     saveConfig,
     resetConfig,
+    hasApiOrProxy,
     unitBag,
     windUnitLabel,
     formatSpeedVal,

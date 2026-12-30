@@ -1,4 +1,4 @@
-const CACHE_NAME = 'skalice-meteo-v3';
+const CACHE_NAME = 'skalicka-meteo-v4';
 const CORE_ASSETS = [
   './',
   './index.html',
@@ -32,7 +32,7 @@ self.addEventListener('activate', (event) => {
 self.addEventListener('fetch', (event) => {
   const url = event.request.url;
   // Network-first for live weather APIs, cache-first for static app shell
-  if (url.includes('api.weather.com') || url.includes('open-meteo.com')) {
+  if (url.includes('/api/weather') || url.includes('api.weather.com') || url.includes('open-meteo.com')) {
     event.respondWith(
       fetch(event.request).catch(() => caches.match(event.request))
     );

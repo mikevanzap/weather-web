@@ -1,7 +1,7 @@
 {
-  "name": "Skalice Meteo · ISKALI85",
-  "short_name": "Skalice Meteo",
-  "description": "Osobní meteostanice ISKALI85 Skalice — aktuální data, biozátěž, předpověď srážek, větru, slunce a historie.",
+  "name": "Skalička Meteo · ISKALI85",
+  "short_name": "Skalička Meteo",
+  "description": "Osobní meteostanice ISKALI85 Skalička — aktuální data, biozátěž, předpověď srážek, větru, slunce a historie.",
   "start_url": "./index.html",
   "display": "standalone",
   "orientation": "portrait",

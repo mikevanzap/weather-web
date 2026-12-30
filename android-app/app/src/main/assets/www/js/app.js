@@ -1,5 +1,5 @@
 /* ============================================================
-   Hlavní řadič — ISKALI85 Skalice Meteo (3 záložky, čeština, Android/PWA)
+   Hlavní řadič — ISKALI85 Skalička Meteo (3 záložky, čeština, Android/PWA)
    ============================================================ */
 (function () {
   const state = {
@@ -104,7 +104,10 @@
 
     if (!c) return;
     const bag = MeteoAPI.unitBag(c);
-    const hood = c.neighborhood || state.cfg.stationId;
+    const rawHood = c.neighborhood || state.cfg.stationId;
+    const hood = state.cfg.stationId === 'ISKALI85' && /^skalice$/i.test(String(rawHood).trim())
+      ? 'Skalička'
+      : rawHood;
     $('stationNameHeading').textContent = hood;
     document.title = `${fmtNum(bag.temp, 1)} °C · ${hood} (${state.cfg.stationId})`;
 
@@ -676,13 +679,13 @@
     state.diagnostics = {};
 
     try {
-      const hasApiKey = Boolean(state.cfg.apiKey && state.cfg.apiKey.trim());
+      const canQueryWu = MeteoAPI.hasApiOrProxy(state.cfg);
       let current = null;
       let todayAll = [];
       let hourly7Day = [];
       let daily7Day = [];
 
-      if (hasApiKey) {
+      if (canQueryWu) {
         [current, todayAll, hourly7Day, daily7Day] = await Promise.all([
           MeteoAPI.fetchCurrent(state.cfg, state.diagnostics).catch(() => null),
           MeteoAPI.fetchTodayAll(state.cfg, state.diagnostics).catch(() => []),
@@ -696,21 +699,21 @@
       state.hourly7Day = hourly7Day;
       state.daily7Day = daily7Day;
 
-      if (!hasApiKey) {
+      if (!canQueryWu) {
         $('liveBadge').classList.add('error');
         $('liveStatusText').textContent = 'Chybí API klíč';
         showBanner('Chybí Weather Underground API klíč — zadejte ho v Nastavení (ozubené kolečko vpravo nahoře), nebo lokálně v js/local-config.js.');
       } else if (!state.current) {
         $('liveBadge').classList.add('error');
         $('liveStatusText').textContent = 'Stanice offline / chyba';
-        showBanner(`Nepodařilo se načíst aktuální data ze stanice "${state.cfg.stationId}". Zkontrolujte ID stanice a API klíč v Nastavení.`);
+        showBanner(`Nepodařilo se načíst aktuální data ze stanice "${state.cfg.stationId}". Zkontrolujte připojení, nastavení WU_API_KEY na serveru nebo vlastní klíč v Nastavení.`);
       }
 
       const lat = state.current ? state.current.lat : 50.27;
       const lon = state.current ? state.current.lon : 15.858;
 
       const [wuForecast, omHourly, omAqi] = await Promise.all([
-        hasApiKey ? MeteoAPI.fetchWuForecast5Day(state.cfg, lat, lon, state.diagnostics).catch(() => null) : Promise.resolve(null),
+        canQueryWu ? MeteoAPI.fetchWuForecast5Day(state.cfg, lat, lon, state.diagnostics).catch(() => null) : Promise.resolve(null),
         MeteoAPI.fetchOpenMeteoHourly(lat, lon, state.diagnostics).catch(() => null),
         MeteoAPI.fetchOpenMeteoAqi(lat, lon, state.diagnostics).catch(() => null)
       ]);

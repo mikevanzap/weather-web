@@ -1,4 +1,4 @@
-# Skalice Meteo · ISKALI85 (Český mobilní dashboard + Android aplikace)
+# Skalička Meteo · ISKALI85 (Český mobilní dashboard + Android aplikace)
 
 Moderní meteostanice v češtině optimalizovaná pro mobilní telefony i desktop, s nativní **Android aplikací** (`android-app/`) a podporou instalace jako **PWA**.
 
@@ -26,11 +26,17 @@ Projekt v složce `android-app/` je plnohodnotná Kotlin Android aplikace (`cz.s
 
 **Sestavení `.apk`:**
 - **V Android Studiu:** Otevřete složku `android-app/` → *Build → Build APK(s)*.
-- **Automaticky bez Android Studia (přes GitHub):** Nahrajte repozitář na GitHub — workflow `.github/workflows/build-android-apk.yml` automaticky sestaví soubor `SkaliceMeteo-debug-apk` ke stažení v záložce **Actions** a instalaci přímo do telefonu.
+- **Automaticky bez Android Studia (přes GitHub):** Nahrajte repozitář na GitHub — workflow `.github/workflows/build-android-apk.yml` automaticky sestaví soubor `SkalickaMeteo-debug-apk` ke stažení v záložce **Actions** a instalaci přímo do telefonu.
 - Po úpravě webových souborů spusťte `.\sync-android-assets.ps1` pro aktualizaci souborů v `android-app/app/src/main/assets/www/`.
 
 ### Způsob 2: Okamžitá instalace jako PWA (bez sestavování APK)
 Pokud složku nahrajete na **GitHub Pages** / **Netlify** / **Cloudflare Pages** a otevřete v Chrome na Androidu, zvolte v menu Chrome **„Nainstalovat aplikaci“ / „Přidat na plochu“** — aplikace se nainstaluje s vlastní ikonou a běží přes celou obrazovku.
 
-### Způsob 3: Otevření na PC
-Stačí dvakrát kliknout na **`index.html`**.
+### Způsob 3: Nasazení na Cloudflare Pages (s bezpečným skrytím API klíče)
+Soubor `functions/api/weather.js` poskytuje serverovou proxy `/api/weather` s edge kešováním:
+1. V Cloudflare Pages propojte repozitář `mikevanzap/weather-web` (bez build příkazu, výstupní složka `/`).
+2. V **Settings → Variables and Secrets** přidejte tajnou proměnnou **`WU_API_KEY`** (váš Weather Underground API klíč) a volitelně `WU_STATION_ID=ISKALI85`.
+3. Připojte vlastní doménu `weather.mzapdata.com` — jak web, tak nativní Android aplikace pak načítají živá data bez ukládání API klíče v prohlížeči nebo v APK.
+
+### Způsob 4: Otevření lokálně na PC
+Stačí dvakrát kliknout na **`index.html`** (s volitelným lokálním souborem `js/local-config.js` dle šablony `js/local-config.example.js`, nebo přímo přes živou proxy `weather.mzapdata.com`).

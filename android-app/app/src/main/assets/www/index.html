@@ -7,7 +7,7 @@
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <title>ISKALI85 · Skalice Meteo</title>
+  <title>ISKALI85 · Skalička Meteo</title>
   <link rel="manifest" href="manifest.json" />
   <link rel="icon" type="image/svg+xml" href="assets/icon-512.svg" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -42,7 +42,7 @@
         </div>
         <div class="station-title-wrap">
           <div class="station-title-row">
-            <h1 id="stationNameHeading">Skalice</h1>
+            <h1 id="stationNameHeading">Skalička</h1>
             <span class="station-id-pill mono" id="stationIdBadge">ISKALI85</span>
             <span class="live-badge" id="liveBadge">
               <span class="live-dot"></span>
@@ -358,7 +358,7 @@
         <div class="card-header">
           <div>
             <h2 data-hint="bio">Biometeorologická zátěž (Bio předpověď)</h2>
-            <p class="card-subtitle">Vyhodnoceno z tlakových změn (Δ hPa), teplotních výkyvů, vlhkosti a větru pro Skalice</p>
+            <p class="card-subtitle">Vyhodnoceno z tlakových změn (Δ hPa), teplotních výkyvů, vlhkosti a větru pro Skaličku</p>
           </div>
           <span class="badge" id="bioBadge">Výpočet…</span>
         </div>
@@ -708,9 +708,9 @@
           <input type="text" id="cfgStationId" class="input-field mono" required placeholder="např. ISKALI85" />
         </div>
         <div class="form-field">
-          <label for="cfgApiKey">Weather Underground API klíč</label>
-          <input type="password" id="cfgApiKey" class="input-field mono" required />
-          <p class="field-hint">Uloženo lokálně v prohlížeči nebo v Android aplikaci. Klíč nesdílejte ve veřejných repozitářích.</p>
+          <label for="cfgApiKey">Weather Underground API klíč (volitelné)</label>
+          <input type="password" id="cfgApiKey" class="input-field mono" placeholder="Ponechte prázdné pro server proxy" />
+          <p class="field-hint">Na <code>weather.mzapdata.com</code> a v Android aplikaci se data načítají bezpečně přes serverovou proxy bez zadávání klíče. Vlastní klíč vyplňte jen pro přímé lokální připojení.</p>
         </div>
         <div class="form-field">
           <label for="cfgRefreshSec">Automatická aktualizace</label>
