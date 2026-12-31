@@ -1,4 +1,4 @@
-const CACHE_NAME = 'skalicka-meteo-v4';
+const CACHE_NAME = 'skalicka-meteo-v5';
 const CORE_ASSETS = [
   './',
   './index.html',
@@ -30,7 +30,9 @@ self.addEventListener('activate', (event) => {
 });
 
 self.addEventListener('fetch', (event) => {
+  if (event.request.method !== 'GET') return;
   const url = event.request.url;
+  if (url.includes('analytics.mzapdata.com') || url.includes('/api/collect')) return;
   // Network-first for live weather APIs, cache-first for static app shell
   if (url.includes('/api/weather') || url.includes('api.weather.com') || url.includes('open-meteo.com')) {
     event.respondWith(
